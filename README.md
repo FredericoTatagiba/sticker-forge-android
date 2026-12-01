@@ -5,6 +5,12 @@
 App Android leve (~60 KB) para criar pacotes de figurinhas do WhatsApp direto no celular.
 Escolha as imagens, o app converte e envia o pacote ao WhatsApp.
 
+<p align="center">
+  <a href="https://github.com/FredericoTatagiba/sticker-forge-android/releases/latest/download/StickerForge.apk"><b>⬇️ Baixar StickerForge.apk</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/FredericoTatagiba/sticker-forge-android/releases">Todas as versões</a>
+</p>
+
 ## Funcionalidades
 
 - Converte qualquer imagem para figurinha: recorta bordas vazias, centraliza em 512×512 com margem e comprime em WebP abaixo de 100 KB.
@@ -16,8 +22,9 @@ Escolha as imagens, o app converte e envia o pacote ao WhatsApp.
 
 ## Instalação
 
-Baixe o APK na aba **Actions** (artefato `StickerForge-debug-apk`) ou compile você mesmo.
-No celular, permita "instalar apps desconhecidos" quando o Android pedir.
+1. No celular, toque em [**Baixar StickerForge.apk**](https://github.com/FredericoTatagiba/sticker-forge-android/releases/latest/download/StickerForge.apk).
+2. Abra o arquivo baixado e permita "instalar apps desconhecidos" quando o Android pedir.
+3. Se o Play Protect avisar que o app é desconhecido, toque em "Instalar mesmo assim".
 
 Requisitos: Android 5.0 (API 21) ou superior.
 
