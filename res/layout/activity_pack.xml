@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="12dp">
+    <TextView android:id="@+id/info" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:paddingBottom="8dp"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal">
+        <Button android:id="@+id/btnAdd" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:text="Adicionar imagens"/>
+        <Button android:id="@+id/btnWhats" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:text="Enviar ao WhatsApp"/>
+    </LinearLayout>
+    <CheckBox android:id="@+id/chkBg" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:checked="true"
+        android:text="Remover fundo de cor sólida"/>
+    <ProgressBar android:id="@+id/progress" style="@android:style/Widget.Material.ProgressBar.Horizontal"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textSize="12sp" android:paddingTop="4dp" android:paddingBottom="4dp"
+        android:text="Toque e segure numa figurinha para usar como ícone ou remover."/>
+    <GridView android:id="@+id/grid" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1"
+        android:numColumns="auto_fit" android:columnWidth="96dp"
+        android:horizontalSpacing="6dp" android:verticalSpacing="6dp" android:stretchMode="columnWidth"/>
+</LinearLayout>
