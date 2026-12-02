@@ -8,7 +8,7 @@ import java.util.List;
 public interface PackRepository {
     List<StickerPack> list();
     StickerPack get(String id);
-    StickerPack create(String name, String publisher) throws IOException;
+    StickerPack create(String name, String publisher, boolean animated) throws IOException;
     void save(StickerPack pack) throws IOException;
     void delete(String id);
     String addSticker(StickerPack pack, byte[] webp) throws IOException;

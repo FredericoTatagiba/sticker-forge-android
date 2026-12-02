@@ -17,6 +17,8 @@ Escolha as imagens, o app converte e envia o pacote ao WhatsApp.
 - Gera o ícone do pacote (96×96 PNG) automaticamente, ou a partir da figurinha que você escolher.
 - Remove fundos de cor sólida (flood fill a partir das bordas). Imagens que já têm transparência passam direto.
 - Vários pacotes, de 3 a 30 figurinhas cada (limites do WhatsApp).
+- **Figurinhas animadas** a partir de GIF ou vídeo (até 10 s): o app reduz qualidade, fps e duração até caber nos 500 KB do WhatsApp.
+- **Atualização automática**: o app verifica novos releases no GitHub, baixa e instala a nova versão (com sua confirmação).
 - Integração nativa com WhatsApp e WhatsApp Business via `ContentProvider`.
 - Sem dependências: Java puro + SDK do Android, sem AndroidX nem Gradle.
 
@@ -49,7 +51,9 @@ KS_FILE=minha.jks KS_PASS=senha KS_ALIAS=alias ./build.sh
 ```
 src/com/fred/stickerforge/
 ├── data/       StickerPack, PackRepository, FilePackRepository, ServiceLocator
-├── image/      StickerProcessor, StickerImporter, BackgroundRemover (+ implementações)
+├── image/      StickerProcessor, StickerImporter, StickerFactory, BackgroundRemover (+ implementações)
+├── animation/  FrameSource (GIF/vídeo), AnimatedStickerEncoder, AnimatedWebpBuilder
+├── update/     UpdateChecker, UpdateInstaller, UpdateController
 ├── whatsapp/   StickerContentProvider, WhatsAppPublisher
 └── ui/         MainActivity, PackActivity, adapters
 ```
@@ -63,6 +67,11 @@ Padrões de projeto:
 | Facade | `WhatsAppPublisher` esconde o protocolo de Intent do WhatsApp |
 | Use Case | `StickerImporter` orquestra decodificação → processamento → gravação |
 | Service Locator | `ServiceLocator` compartilha o repositório entre UI e `ContentProvider` |
+| Strategy | `StickerFactory` (`StaticStickerFactory`, `AnimatedStickerFactory`) e `FrameSource` (`GifFrameSource`, `VideoFrameSource`) |
+| Factory | `FrameSources.open()` escolhe a fonte pelo tipo do arquivo |
+| Builder | `AnimatedWebpBuilder` monta o WebP animado (RIFF/VP8X/ANIM/ANMF) em Java puro |
+| Chain of Responsibility | tentativas de compressão em `AnimatedStickerEncoder` até caber em 500 KB |
+| Facade | `UpdateController` (verificação + diálogo + download + instalação) |
 | Adapter | `PackListAdapter`, `StickerGridAdapter` |
 
 ## Limitações conhecidas
@@ -70,6 +79,16 @@ Padrões de projeto:
 - A remoção de fundo não usa IA: funciona bem com fundo liso, mal com fotos.
 - Fotos de câmera podem sair rotacionadas (a orientação EXIF ainda não é lida).
 - Depois de editar um pacote já adicionado, toque em "Enviar ao WhatsApp" de novo.
+- Figurinhas não têm som: a API de pacotes de terceiros do WhatsApp só aceita imagem (WebP).
+- Vídeos viram um quadrado (sem transparência); a remoção de fundo por cor pode "piscar" entre quadros.
+- Converter vídeo é lento: de 10 a 30 s por figurinha num celular médio.
+
+## Publicando uma versão
+
+1. Configure uma única vez os secrets `KEYSTORE_BASE64`, `KS_PASS` e `KS_ALIAS` (Settings → Secrets and variables → Actions).
+   Sem eles o release falha de propósito: a atualização automática só funciona com todas as versões assinadas pela mesma chave.
+2. Crie um release com tag `vX.Y.Z`. O Actions define `versionName`/`versionCode` a partir da tag, compila e anexa o `StickerForge.apk`.
+3. Os apps instalados detectam a nova versão em até 6 h, ou na hora pelo menu **Verificar atualizações**.
 
 ## Licença
 

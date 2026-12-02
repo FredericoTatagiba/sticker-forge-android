@@ -65,7 +65,7 @@ public final class StickerContentProvider extends ContentProvider {
         MatrixCursor c = new MatrixCursor(PACK_COLS);
         for (StickerPack pk : list) {
             c.addRow(new Object[]{ pk.id, pk.name, pk.publisher, StickerPack.TRAY,
-                "", "", "", "", "", "", String.valueOf(pk.version), 0, 0 });
+                "", "", "", "", "", "", String.valueOf(pk.version), 0, pk.animated ? 1 : 0 });
         }
         return c;
     }

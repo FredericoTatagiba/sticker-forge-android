@@ -16,6 +16,8 @@
         android:text="Remover fundo de cor sólida"/>
     <ProgressBar android:id="@+id/progress" style="@android:style/Widget.Material.ProgressBar.Horizontal"
         android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone"/>
+    <TextView android:id="@+id/status" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:textSize="12sp" android:visibility="gone"/>
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
         android:textSize="12sp" android:paddingTop="4dp" android:paddingBottom="4dp"
         android:text="Toque e segure numa figurinha para usar como ícone ou remover."/>

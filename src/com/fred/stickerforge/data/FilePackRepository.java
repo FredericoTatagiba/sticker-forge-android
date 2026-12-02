@@ -39,7 +39,7 @@ public final class FilePackRepository implements PackRepository {
         if (!f.exists()) return null;
         try {
             JSONObject o = new JSONObject(read(f));
-            StickerPack p = new StickerPack(id, o.getString("name"), o.getString("publisher"));
+            StickerPack p = new StickerPack(id, o.getString("name"), o.getString("publisher"), o.optBoolean("animated", false));
             p.version = o.optInt("version", 1);
             JSONArray arr = o.getJSONArray("stickers");
             for (int i = 0; i < arr.length(); i++) p.stickers.add(arr.getString(i));
@@ -49,10 +49,10 @@ public final class FilePackRepository implements PackRepository {
         }
     }
 
-    @Override public synchronized StickerPack create(String name, String publisher) throws IOException {
+    @Override public synchronized StickerPack create(String name, String publisher, boolean animated) throws IOException {
         String id = "pack_" + System.currentTimeMillis();
         new File(root, id).mkdirs();
-        StickerPack p = new StickerPack(id, name, publisher);
+        StickerPack p = new StickerPack(id, name, publisher, animated);
         save(p);
         return p;
     }
@@ -60,7 +60,7 @@ public final class FilePackRepository implements PackRepository {
     @Override public synchronized void save(StickerPack p) throws IOException {
         try {
             JSONObject o = new JSONObject();
-            o.put("name", p.name).put("publisher", p.publisher).put("version", p.version);
+            o.put("name", p.name).put("publisher", p.publisher).put("version", p.version).put("animated", p.animated);
             o.put("stickers", new JSONArray(p.stickers));
             write(new File(new File(root, p.id), META), o.toString().getBytes("UTF-8"));
         } catch (JSONException e) {

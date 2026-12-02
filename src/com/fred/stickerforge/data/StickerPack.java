@@ -12,10 +12,12 @@ public final class StickerPack {
     public String name;
     public String publisher;
     public int version = 1;
+    /** Pacote animado (GIF/vídeo). O WhatsApp não aceita misturar animadas e estáticas. */
+    public boolean animated;
     public final List<String> stickers = new ArrayList<String>();
 
-    public StickerPack(String id, String name, String publisher) {
-        this.id = id; this.name = name; this.publisher = publisher;
+    public StickerPack(String id, String name, String publisher, boolean animated) {
+        this.id = id; this.name = name; this.publisher = publisher; this.animated = animated;
     }
 
     public boolean isFull() { return stickers.size() >= MAX; }

@@ -12,6 +12,8 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.*;
 import com.fred.stickerforge.R;
+import com.fred.stickerforge.animation.AnimatedStickerEncoder;
+import com.fred.stickerforge.animation.AnimatedStickerFactory;
 import com.fred.stickerforge.data.PackRepository;
 import com.fred.stickerforge.data.ServiceLocator;
 import com.fred.stickerforge.data.StickerPack;
@@ -27,21 +29,29 @@ public final class PackActivity extends Activity {
 
     private PackRepository repo;
     private StickerImporter importer;
+    private StickerFactory factory;
     private final WhatsAppPublisher publisher = new WhatsAppPublisher();
     private StickerPack pack;
     private StickerGridAdapter adapter;
     private ProgressBar progress;
     private CheckBox chkBg;
+    private TextView status;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         setContentView(R.layout.activity_pack);
         repo = ServiceLocator.repository(this);
-        importer = new StickerImporter(repo, new StickerProcessor());
+        StickerProcessor processor = new StickerProcessor();
+        importer = new StickerImporter(repo, processor);
         pack = repo.get(getIntent().getStringExtra(EXTRA_ID));
         if (pack == null) { finish(); return; }
+        factory = pack.animated
+            ? new AnimatedStickerFactory(this, new AnimatedStickerEncoder(processor))
+            : new StaticStickerFactory(getContentResolver(), processor);
+        if (pack.animated) ((Button) findViewById(R.id.btnAdd)).setText("Adicionar GIF / vídeo");
         progress = (ProgressBar) findViewById(R.id.progress);
         chkBg = (CheckBox) findViewById(R.id.chkBg);
+        status = (TextView) findViewById(R.id.status);
         adapter = new StickerGridAdapter(repo, pack);
         GridView grid = (GridView) findViewById(R.id.grid);
         grid.setAdapter(adapter);
@@ -66,15 +76,21 @@ public final class PackActivity extends Activity {
     private void refresh() {
         setTitle(pack.name);
         ((TextView) findViewById(R.id.info)).setText("Autor: " + pack.publisher + " • "
-            + pack.stickers.size() + "/" + StickerPack.MAX + " figurinhas (mínimo " + StickerPack.MIN + ")");
+            + pack.stickers.size() + "/" + StickerPack.MAX + " figurinhas (mínimo " + StickerPack.MIN + ")"
+            + (pack.animated ? "\nAnimado: até 10 s por figurinha. A qualidade é reduzida até caber em 500 KB." : ""));
         adapter.setPack(pack);
     }
 
     private void pickImages() {
         if (pack.isFull()) { toast("Pacote cheio (30). Crie outro pacote."); return; }
-        Intent i = new Intent(Intent.ACTION_GET_CONTENT).setType("image/*")
-            .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
-        startActivityForResult(Intent.createChooser(i, "Escolha as imagens"), PICK);
+        Intent i = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE)
+            .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+        if (pack.animated) {
+            i.setType("*/*").putExtra(Intent.EXTRA_MIME_TYPES, new String[]{ "image/gif", "video/*" });
+        } else {
+            i.setType("image/*");
+        }
+        startActivityForResult(Intent.createChooser(i, pack.animated ? "Escolha GIFs ou vídeos" : "Escolha as imagens"), PICK);
     }
 
     @Override protected void onActivityResult(int req, int res, Intent data) {
@@ -98,10 +114,13 @@ public final class PackActivity extends Activity {
         setBusy(true, uris.size());
         new Thread(new Runnable() {
             @Override public void run() {
-                importer.importAll(getContentResolver(), pack, uris, remover, new ArrayList<String>(),
+                importer.importAll(pack, factory, uris, remover, new ArrayList<String>(),
                     new StickerImporter.Listener() {
-                        @Override public void onProgress(final int done, int total) {
-                            runOnUiThread(new Runnable() { @Override public void run() { progress.setProgress(done); } });
+                        @Override public void onProgress(final int item, final int total, final float fraction) {
+                            runOnUiThread(new Runnable() { @Override public void run() {
+                                progress.setProgress((int) (((item - 1) + fraction) * 100));
+                                status.setText("Processando " + item + " de " + total + "…");
+                            } });
                         }
                         @Override public void onFinished(final int added, final List<String> errors) {
                             runOnUiThread(new Runnable() { @Override public void run() {
@@ -119,7 +138,8 @@ public final class PackActivity extends Activity {
 
     private void setBusy(boolean busy, int max) {
         progress.setVisibility(busy ? View.VISIBLE : View.GONE);
-        progress.setMax(Math.max(1, max));
+        progress.setMax(Math.max(1, max) * 100);
+        status.setVisibility(busy ? View.VISIBLE : View.GONE);
         progress.setProgress(0);
         findViewById(R.id.btnAdd).setEnabled(!busy);
         findViewById(R.id.btnWhats).setEnabled(!busy);

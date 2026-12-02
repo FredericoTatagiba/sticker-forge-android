@@ -28,7 +28,7 @@ final class PackListAdapter extends BaseAdapter {
         if (v == null) v = LayoutInflater.from(parent.getContext()).inflate(R.layout.row_pack, parent, false);
         StickerPack p = getItem(i);
         ((TextView) v.findViewById(R.id.name)).setText(p.name);
-        ((TextView) v.findViewById(R.id.info)).setText(p.publisher + " • " + p.stickers.size() + " figurinhas");
+        ((TextView) v.findViewById(R.id.info)).setText(p.publisher + " • " + p.stickers.size() + " figurinhas" + (p.animated ? " • animado" : ""));
         ((ImageView) v.findViewById(R.id.tray)).setImageBitmap(Thumbnails.load(repo.file(p.id, StickerPack.TRAY)));
         return v;
     }

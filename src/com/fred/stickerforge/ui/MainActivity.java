@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.AdapterView;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ListView;
@@ -15,12 +16,16 @@ import com.fred.stickerforge.R;
 import com.fred.stickerforge.data.PackRepository;
 import com.fred.stickerforge.data.ServiceLocator;
 import com.fred.stickerforge.data.StickerPack;
+import com.fred.stickerforge.update.UpdateController;
+import android.view.Menu;
+import android.view.MenuItem;
 import java.io.IOException;
 import java.util.List;
 
 public final class MainActivity extends Activity {
     private PackRepository repo;
     private PackListAdapter adapter;
+    private UpdateController updates;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -37,6 +42,8 @@ public final class MainActivity extends Activity {
         findViewById(R.id.btnNew).setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { askNewPack(); }
         });
+        updates = new UpdateController(this);
+        updates.check(false);
     }
 
     @Override protected void onResume() {
@@ -44,6 +51,16 @@ public final class MainActivity extends Activity {
         List<StickerPack> packs = repo.list();
         adapter.setItems(packs);
         findViewById(R.id.empty).setVisibility(packs.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    @Override public boolean onCreateOptionsMenu(Menu m) {
+        m.add("Verificar atualizações");
+        return true;
+    }
+
+    @Override public boolean onOptionsItemSelected(MenuItem item) {
+        updates.check(true);
+        return true;
     }
 
     private void askNewPack() {
@@ -56,8 +73,11 @@ public final class MainActivity extends Activity {
         final EditText author = new EditText(this);
         author.setHint("Autor");
         author.setText("Fred");
+        final CheckBox animated = new CheckBox(this);
+        animated.setText("Pacote animado (GIF / vídeo)");
         form.addView(name);
         form.addView(author);
+        form.addView(animated);
         new AlertDialog.Builder(this).setTitle("Novo pacote").setView(form)
             .setNegativeButton("Cancelar", null)
             .setPositiveButton("Criar", new DialogInterface.OnClickListener() {
@@ -66,11 +86,13 @@ public final class MainActivity extends Activity {
                     String a = author.getText().toString().trim();
                     if (n.isEmpty()) n = "Meu pacote";
                     if (a.isEmpty()) a = "Sticker Forge";
-                    try { open(repo.create(n.length() > 128 ? n.substring(0, 128) : n, a.length() > 128 ? a.substring(0, 128) : a)); }
+                    try { open(repo.create(cut(n), cut(a), animated.isChecked())); }
                     catch (IOException e) { Toast.makeText(MainActivity.this, e.getMessage(), Toast.LENGTH_LONG).show(); }
                 }
             }).show();
     }
+
+    private static String cut(String s) { return s.length() > 128 ? s.substring(0, 128) : s; }
 
     private void open(StickerPack p) {
         startActivity(new Intent(this, PackActivity.class).putExtra(PackActivity.EXTRA_ID, p.id));
